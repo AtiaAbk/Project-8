@@ -1,0 +1,64 @@
+{% extends "workshops/base.html" %}
+
+{% block title %}Workshops — Workshop Registration Portal{% endblock %}
+
+{% block content %}
+  <h1>Available Workshops</h1>
+
+  <form method="get" action="{% url 'workshops:workshop_list' %}" class="search-bar">
+    <input
+      type="text"
+      name="q"
+      value="{{ q }}"
+      placeholder="Search by workshop title or code (e.g. Python, PY101)"
+      aria-label="Search workshops"
+    >
+    <button type="submit" class="btn">Search</button>
+    {% if q %}
+      <a href="{% url 'workshops:workshop_list' %}" class="btn btn-secondary">All workshops</a>
+    {% endif %}
+  </form>
+
+  {% if page_obj.object_list %}
+    {% for workshop in page_obj %}
+      <article class="card">
+        <div class="workshop-header">
+          <div>
+            <span class="workshop-code">{{ workshop.code }}</span>
+            <h2 style="margin: 0.25rem 0 0;">
+              <a href="{% url 'workshops:workshop_detail' workshop.pk %}">{{ workshop.title }}</a>
+            </h2>
+          </div>
+          {% if workshop.registration_open %}
+            <span class="badge badge-open">Open</span>
+          {% else %}
+            <span class="badge badge-closed">Closed</span>
+          {% endif %}
+        </div>
+      </article>
+    {% endfor %}
+
+    <nav class="pagination" aria-label="Workshop pagination">
+      <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+      <div class="pagination-links">
+        {% if page_obj.has_previous %}
+          <a
+            href="?{% if q %}q={{ q|urlencode }}&{% endif %}page={{ page_obj.previous_page_number }}"
+            class="btn btn-secondary"
+          >Previous</a>
+        {% endif %}
+        {% if page_obj.has_next %}
+          <a
+            href="?{% if q %}q={{ q|urlencode }}&{% endif %}page={{ page_obj.next_page_number }}"
+            class="btn btn-secondary"
+          >Next</a>
+        {% endif %}
+      </div>
+    </nav>
+  {% else %}
+    <div class="card">
+      <p>No workshops matched your search{% if q %} for "{{ q }}"{% endif %}.</p>
+      <a href="{% url 'workshops:workshop_list' %}" class="btn btn-secondary">All workshops</a>
+    </div>
+  {% endif %}
+{% endblock %}

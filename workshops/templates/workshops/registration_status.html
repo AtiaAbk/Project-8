@@ -1,0 +1,52 @@
+{% extends "workshops/base.html" %}
+
+{% block title %}Check Registration Status — Workshop Registration Portal{% endblock %}
+
+{% block content %}
+  <div class="card">
+    <h1>Check Registration Status</h1>
+    <p>Enter your 12-character registration ID (for example, <code>REG-A7C9D2F1</code>).</p>
+
+    <form method="post" action="{% url 'workshops:registration_status' %}" novalidate>
+      {% csrf_token %}
+      <div class="form-group">
+        <label for="{{ form.registration_id.id_for_label }}">Registration ID</label>
+        {{ form.registration_id }}
+        {{ form.registration_id.errors }}
+      </div>
+      <button type="submit" class="btn">Check status</button>
+    </form>
+  </div>
+
+  {% if not_found %}
+    <div class="alert alert-error">
+      No registration was found with that ID. Please check the reference and try again.
+    </div>
+  {% endif %}
+
+  {% if registration %}
+    <div class="card">
+      <h2>Registration Details</h2>
+      <div class="meta-grid">
+        <div>
+          <div class="meta-label">Registration ID</div>
+          <div class="meta-value">{{ registration.registration_id }}</div>
+        </div>
+        <div>
+          <div class="meta-label">Workshop</div>
+          <div class="meta-value">{{ registration.workshop.title }}</div>
+        </div>
+        <div>
+          <div class="meta-label">Status</div>
+          <div class="meta-value">
+            <span class="badge badge-{{ registration.status|lower }}">{{ registration.status }}</span>
+          </div>
+        </div>
+        <div>
+          <div class="meta-label">Submitted At</div>
+          <div class="meta-value">{{ registration.submitted_at|date:"Y-m-d H:i" }}</div>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+{% endblock %}

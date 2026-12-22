@@ -1,0 +1,49 @@
+{% extends "workshops/base.html" %}
+
+{% block title %}{{ workshop.title }} — Workshop Registration Portal{% endblock %}
+
+{% block content %}
+  <article class="card">
+    <div class="workshop-header">
+      <div>
+        <span class="workshop-code">{{ workshop.code }}</span>
+        <h1 style="margin: 0.25rem 0 0;">{{ workshop.title }}</h1>
+      </div>
+      {% if workshop.registration_open %}
+        <span class="badge badge-open">Registration Open</span>
+      {% else %}
+        <span class="badge badge-closed">Registration Closed</span>
+      {% endif %}
+    </div>
+
+    <div class="meta-grid">
+      <div>
+        <div class="meta-label">Duration</div>
+        <div class="meta-value">{{ workshop.duration }}</div>
+      </div>
+      <div>
+        <div class="meta-label">Venue</div>
+        <div class="meta-value">{{ workshop.venue }}</div>
+      </div>
+      <div>
+        <div class="meta-label">Scheduled Date</div>
+        <div class="meta-value">{{ workshop.scheduled_date }}</div>
+      </div>
+    </div>
+
+    <p>{{ workshop.description }}</p>
+
+    {% if workshop.registration_open %}
+      <a
+        href="{% url 'workshops:register' %}?workshop={{ workshop.pk }}"
+        class="btn"
+      >Apply for this workshop</a>
+    {% else %}
+      <div class="alert alert-error">
+        Registration for this workshop is currently closed.
+      </div>
+    {% endif %}
+  </article>
+
+  <p><a href="{% url 'workshops:workshop_list' %}">&larr; Back to all workshops</a></p>
+{% endblock %}
